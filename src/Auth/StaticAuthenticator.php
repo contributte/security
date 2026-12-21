@@ -78,10 +78,28 @@ class StaticAuthenticator implements Authenticator
 			$roles = $identity['roles'] ?? null;
 			$data = $identity['data'] ?? null;
 
+			$normalizedRoles = null;
+			if (is_array($roles)) {
+				$normalizedRoles = [];
+				foreach ($roles as $role) {
+					if (is_string($role)) {
+						$normalizedRoles[] = $role;
+					}
+				}
+			}
+
+			$normalizedData = null;
+			if (is_array($data)) {
+				$normalizedData = [];
+				foreach ($data as $key => $value) {
+					$normalizedData[(string) $key] = $value;
+				}
+			}
+
 			return new SimpleIdentity(
 				is_scalar($id) ? (string) $id : $username,
-				is_array($roles) ? $roles : null,
-				is_array($data) ? $data : null
+				$normalizedRoles,
+				$normalizedData
 			);
 		}
 
